@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Eye } from "lucide-react";
 import { motion } from "framer-motion";
+import { useTheme } from "../theme";
 
 // Persistent first-party anonymous visitor identifier (stored in localStorage & 2-year cookie)
 function getOrCreateVisitorId(): string {
@@ -110,6 +111,7 @@ function useAnimatedCounter(targetValue: number | null, duration: number = 1000)
 }
 
 export default function VisitorCounter() {
+  const { isDay } = useTheme();
   const [count, setCount] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isHovered, setIsHovered] = useState<boolean>(false);
@@ -243,17 +245,23 @@ export default function VisitorCounter() {
           gap: 11,
           padding: "6px 14px",
           borderRadius: 9999,
-          background: isHovered
-            ? "rgba(255, 255, 255, 0.05)"
-            : "rgba(255, 255, 255, 0.03)",
+          background: isDay
+            ? (isHovered ? "rgba(255, 255, 255, 0.88)" : "rgba(255, 255, 255, 0.72)")
+            : (isHovered ? "rgba(255, 255, 255, 0.05)" : "rgba(255, 255, 255, 0.03)"),
           border: `1px solid ${
-            isHovered ? "rgba(0, 245, 255, 0.4)" : "rgba(255, 255, 255, 0.12)"
+            isDay
+              ? (isHovered ? "#8065E8" : "#E7E1F5")
+              : (isHovered ? "rgba(0, 245, 255, 0.4)" : "rgba(255, 255, 255, 0.12)")
           }`,
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
-          boxShadow: isHovered
-            ? "0 4px 24px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 245, 255, 0.15)"
-            : "0 2px 14px rgba(0, 0, 0, 0.3), 0 0 12px rgba(0, 245, 255, 0.05)",
+          boxShadow: isDay
+            ? (isHovered
+                ? "0 8px 24px rgba(128, 101, 232, 0.16)"
+                : "0 4px 14px rgba(128, 101, 232, 0.06)")
+            : (isHovered
+                ? "0 4px 24px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 245, 255, 0.15)"
+                : "0 2px 14px rgba(0, 0, 0, 0.3), 0 0 12px rgba(0, 245, 255, 0.05)"),
           transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
           transform: isHovered ? "translateY(-1px)" : "translateY(0)",
           userSelect: "none",
@@ -288,7 +296,7 @@ export default function VisitorCounter() {
                 width: 7,
                 height: 7,
                 borderRadius: "50%",
-                background: "#10B981",
+                background: isDay ? "#047857" : "#10B981",
                 boxShadow: "0 0 8px #10B981, 0 0 14px rgba(16, 185, 129, 0.45)",
               }}
             />
@@ -299,7 +307,7 @@ export default function VisitorCounter() {
               fontSize: 10,
               fontWeight: 700,
               letterSpacing: "1.5px",
-              color: "#10B981",
+              color: isDay ? "#047857" : "#10B981",
               textTransform: "uppercase",
               lineHeight: 1,
             }}
@@ -313,7 +321,7 @@ export default function VisitorCounter() {
           style={{
             width: 1,
             height: 12,
-            background: "rgba(255, 255, 255, 0.18)",
+            background: isDay ? "#E7E1F5" : "rgba(255, 255, 255, 0.18)",
           }}
         />
 
@@ -322,11 +330,13 @@ export default function VisitorCounter() {
           <Eye
             size={14}
             style={{
-              color: "#00F5FF",
-              filter: isHovered
+              color: isDay ? "#6045CF" : "#00F5FF",
+              filter: isDay
+                ? "none"
+                : isHovered
                 ? "drop-shadow(0 0 6px rgba(0, 245, 255, 0.7))"
                 : "drop-shadow(0 0 3px rgba(0, 245, 255, 0.3))",
-              transition: "filter 0.3s ease",
+              transition: "filter 0.3s ease, color 0.3s ease",
             }}
           />
 
@@ -337,7 +347,7 @@ export default function VisitorCounter() {
                 width: 38,
                 height: 14,
                 borderRadius: 4,
-                background: "rgba(255, 255, 255, 0.15)",
+                background: isDay ? "#E7E1F5" : "rgba(255, 255, 255, 0.15)",
               }}
             />
           ) : (
@@ -346,14 +356,16 @@ export default function VisitorCounter() {
                 fontFamily: "Outfit, sans-serif",
                 fontSize: 13,
                 fontWeight: 700,
-                color: "#ffffff",
+                color: isDay ? "#211B35" : "#ffffff",
                 letterSpacing: "0.5px",
                 fontVariantNumeric: "tabular-nums",
                 display: "inline-block",
-                textShadow: isHovered
+                textShadow: isDay
+                  ? "none"
+                  : isHovered
                   ? "0 0 12px rgba(0, 245, 255, 0.6), 0 0 20px rgba(0, 245, 255, 0.3)"
                   : "0 0 8px rgba(0, 245, 255, 0.25)",
-                transition: "text-shadow 0.3s ease",
+                transition: "text-shadow 0.3s ease, color 0.3s ease",
               }}
             >
               {typeof count === "number"
@@ -367,7 +379,9 @@ export default function VisitorCounter() {
               fontFamily: "Inter, sans-serif",
               fontSize: 11,
               fontWeight: 500,
-              color: isHovered ? "#ffffff" : "rgba(255, 255, 255, 0.85)",
+              color: isDay
+                ? (isHovered ? "#211B35" : "#353047")
+                : (isHovered ? "#ffffff" : "rgba(255, 255, 255, 0.85)"),
               letterSpacing: "0.3px",
               transition: "color 0.3s ease",
             }}

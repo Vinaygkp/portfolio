@@ -20,6 +20,18 @@
 
   <!-- Apple Touch Icon (iPhone/iPad homescreen) -->
   <link rel="apple-touch-icon" href="images/icon-300.png">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('portfolio-theme');
+        var mode = (t === 'day' || t === 'night') ? t : 'night';
+        document.documentElement.setAttribute('data-theme', mode);
+        document.documentElement.style.colorScheme = mode === 'day' ? 'light' : 'dark';
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'night');
+      }
+    })();
+  </script>
   <style>
     html,
     body {
@@ -27,6 +39,12 @@
       margin: 0;
       overflow-x: hidden;
       width: 100%;
+      background-color: #050505;
+    }
+
+    html[data-theme="day"],
+    html[data-theme="day"] body {
+      background-color: #F7F5FF;
     }
 
     #root {
