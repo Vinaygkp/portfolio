@@ -97,8 +97,8 @@ export default function About() {
             </div>
 
             <div className="glass-strong" style={{ position: "absolute", bottom: "clamp(12px, 2vw, 20px)", right: "clamp(12px, 2vw, 20px)", borderRadius: 16, padding: "12px 18px", boxShadow: isDay ? "0 10px 28px rgba(23,21,43,0.12)" : "0 0 32px rgba(0,245,255,0.1)", border: isDay ? "1px solid #E3E5EF" : "1px solid rgba(0,245,255,0.2)", background: isDay ? "rgba(255,255,255,0.95)" : "rgba(10,10,10,0.8)", zIndex: 5 }}>
-              <div style={{ fontSize: 26, fontWeight: 800, color: "var(--accent-primary)", fontFamily: "Outfit,sans-serif", lineHeight: 1 }}>1+</div>
-              <div style={{ fontSize: 10, color: "var(--text-muted)", fontFamily: "Inter,sans-serif", marginTop: 2 }}>Years Exp</div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: "var(--accent-primary)", fontFamily: "Outfit,sans-serif", lineHeight: 1 }}>6 Wks</div>
+              <div style={{ fontSize: 10, color: "var(--text-muted)", fontFamily: "Inter,sans-serif", marginTop: 3 }}>AI Intern</div>
             </div>
           </div>
 

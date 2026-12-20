@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { Suspense, lazy, useCallback, useState } from "react";
 import { ThemeProvider, useTheme } from "./theme";
 import Loader from "./components/layout/Loader";
 import Navigation from "./components/layout/Navigation";
@@ -12,10 +12,13 @@ import Achievements from "./components/sections/Achievements";
 import TechStack from "./components/sections/TechStack";
 import Contact from "./components/sections/Contact";
 
+const AdminDashboard = lazy(() => import("./components/admin/AdminDashboard"));
+
 function AppShell() {
   const { isDay } = useTheme();
   const [ready, setReady] = useState(false);
   const done = useCallback(() => setReady(true), []);
+  const isAdminRoute = typeof window !== "undefined" && window.location.pathname.replace(/\/+$/, "") === "/admin";
 
   return (
     <div
@@ -31,21 +34,29 @@ function AppShell() {
         transition: "background-color 0.4s ease, color 0.4s ease",
       }}
     >
-      {!ready && <Loader onDone={done} />}
-      {ready && (
+      {isAdminRoute ? (
+        <Suspense fallback={<div style={{ padding: 48, textAlign: "center", color: "var(--text-muted)" }}>Loading Admin Dashboard...</div>}>
+          <AdminDashboard />
+        </Suspense>
+      ) : (
         <>
-          <Navigation />
-          <main>
-            <Hero />
-            <About />
-            <Skills />
-            <Projects />
-            <Experience />
-            <Achievements />
-            <TechStack />
-            <Contact />
-          </main>
-          <Footer />
+          {!ready && <Loader onDone={done} />}
+          {ready && (
+            <>
+              <Navigation />
+              <main>
+                <Hero />
+                <About />
+                <Skills />
+                <Projects />
+                <Experience />
+                <Achievements />
+                <TechStack />
+                <Contact />
+              </main>
+              <Footer />
+            </>
+          )}
         </>
       )}
     </div>

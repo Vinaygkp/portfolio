@@ -4,8 +4,8 @@ import SectionHeader from "../common/SectionHeader";
 import { ALL_SKILLS, SKILL_CATEGORIES, type SkillDef } from "../../data/portfolio";
 import { useTheme } from "../../theme";
 
-const ROW1 = ALL_SKILLS.slice(0, 15);
-const ROW2 = ALL_SKILLS.slice(15);
+const ROW1 = ALL_SKILLS.slice(0, 19);
+const ROW2 = ALL_SKILLS.slice(19);
 
 function SkillPill({ s }: { s: SkillDef }) {
   const { isDay } = useTheme();
@@ -35,7 +35,7 @@ function SkillPill({ s }: { s: SkillDef }) {
       </div>
       <div>
         <div style={{ color: isDay ? "#211B35" : hov ? "#fff" : "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", transition: "color 0.3s" }}>{s.name}</div>
-        <div style={{ color: isDay ? "#514477" : "var(--text-subtle)", fontSize: 10, fontWeight: isDay ? 500 : 400 }}>{s.level}%</div>
+        <div style={{ color: isDay ? "#514477" : "var(--text-subtle)", fontSize: 10, fontWeight: isDay ? 500 : 400 }}>{s.cat}</div>
       </div>
     </div>
   );
@@ -69,14 +69,14 @@ function CategoryFilter({ cat, active, onClick }: { cat: string; active: boolean
   const { isDay } = useTheme();
   const [hov, setHov] = useState(false);
   const colors: Record<string, string> = {
-    "Languages": isDay ? "#B45309" : "#F89820",
-    "Core CS": isDay ? "#5136BD" : "#8B5CF6",
     "Frontend": isDay ? "#0369A1" : "#61DAFB",
     "Backend & APIs": isDay ? "#15803D" : "#339933",
+    "Programming Languages": isDay ? "#B45309" : "#F89820",
     "Databases": isDay ? "#1D4ED8" : "#4169E1",
-    "AI / ML": isDay ? "#B45309" : "#F7931E",
+    "AI / ML": isDay ? "#9D174D" : "#EC4899",
+    "Core Computer Science": isDay ? "#5136BD" : "#8B5CF6",
     "Cybersecurity": isDay ? "#B91C1C" : "#EF4444",
-    "Tools & Engineering": isDay ? "#0F766E" : "#00979D",
+    "Tools & Engineering": isDay ? "#0F766E" : "#FF6600",
   };
   const color = colors[cat] || "var(--text-primary)";
   const highlighted = hov || active;

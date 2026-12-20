@@ -41,7 +41,10 @@ function ExpCard({ e, i }: { e: ExperienceItem; i: number }) {
             transform: hov ? "translateY(-4px)" : "translateY(0)",
           }}
         >
-          <div style={{ display: "inline-flex", alignItems: "center", padding: "4px 12px", background: `${accent}14`, border: `1px solid ${accent}35`, borderRadius: 100, color: accent, fontSize: 10, fontFamily: "JetBrains Mono,monospace", marginBottom: 14, letterSpacing: "0.5px", fontWeight: isDay ? 600 : 400 }}>{e.period}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", padding: "4px 12px", background: `${accent}14`, border: `1px solid ${accent}35`, borderRadius: 100, color: accent, fontSize: 10, fontFamily: "JetBrains Mono,monospace", letterSpacing: "0.5px", fontWeight: isDay ? 600 : 400 }}>{e.period}</span>
+            <span style={{ display: "inline-flex", alignItems: "center", padding: "4px 10px", background: isDay ? "#F0EEFF" : "rgba(255,255,255,0.05)", border: "1px solid var(--border-subtle)", borderRadius: 100, color: isDay ? "#514477" : "rgba(255,255,255,0.65)", fontSize: 10, fontFamily: "JetBrains Mono,monospace", fontWeight: isDay ? 600 : 500 }}>{e.type}</span>
+          </div>
           <h3 style={{ fontSize: 20, fontWeight: 800, color: "var(--text-primary)", fontFamily: "Outfit,sans-serif", marginBottom: 4, letterSpacing: "-0.5px" }}>{e.role}</h3>
           <div style={{ color: accent, fontSize: 13, fontFamily: "Outfit,sans-serif", marginBottom: 14, opacity: isDay ? 1 : 0.8, fontWeight: isDay ? 600 : 500 }}>@ {e.company}</div>
           <p style={{ color: "var(--text-muted)", fontSize: 13, lineHeight: 1.8, fontFamily: "Inter,sans-serif", marginBottom: 18 }}>{e.desc}</p>

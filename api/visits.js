@@ -1,170 +1,172 @@
-import { Redis } from '@upstash/redis';
+import {
+  KEYS,
+  createResponder,
+  getHeader,
+  getIstDateString,
+  getRedisInstance,
+  hashIpForRateLimit,
+  parseReferrerHost,
+  parseUserAgent,
+  readJsonBody,
+  safeDecodeHeader,
+  sanitizePath,
+} from './_lib/redis.js';
 
-// Unified Redis storage keys across local development and production
-const TOTAL_VIEWS_KEY = 'portfolio:views';
-const UNIQUE_SET_KEY = 'portfolio:unique_visitors';
+const RATE_LIMIT_WINDOW_SEC = 60;
+const RATE_LIMIT_MAX_POSTS = 30;
 
-function getRedisInstance() {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-
-  if (!url || !token) {
-    return null;
-  }
-
-  return new Redis({
-    url,
-    token,
-  });
-}
-
-// Get or initialize views count
 async function getCurrentViewsCount(redis) {
-  let count = await redis.get(TOTAL_VIEWS_KEY);
+  let count = await redis.get(KEYS.TOTAL_VIEWS);
   if (count === null) {
     const legacyCount = await redis.get('portfolio:total_visitors');
     if (legacyCount !== null) {
-      await redis.set(TOTAL_VIEWS_KEY, legacyCount);
+      await redis.set(KEYS.TOTAL_VIEWS, legacyCount);
       count = legacyCount;
     } else {
-      const setCard = await redis.scard(UNIQUE_SET_KEY);
+      const setCard = await redis.scard(KEYS.UNIQUE_SET);
       count = setCard || 0;
-      await redis.set(TOTAL_VIEWS_KEY, count);
+      await redis.set(KEYS.TOTAL_VIEWS, count);
     }
   }
   return Number(count);
 }
 
-// Basic bot detection to filter automated crawlers
+async function getUniqueVisitorsCount(redis) {
+  const count = await redis.scard(KEYS.UNIQUE_SET);
+  return Number(count || 0);
+}
+
 function isBotRequest(userAgent) {
   if (!userAgent || typeof userAgent !== 'string') return false;
   return /bot|crawler|spider|slurp|lighthouse|headless|curl|wget|python|postman|pingdom/i.test(userAgent);
 }
 
+function isValidClientId(id) {
+  return typeof id === 'string' && /^[a-zA-Z0-9_-]{8,128}$/.test(id);
+}
+
+async function isRateLimited(redis, ipHash) {
+  const key = KEYS.rateLimit(ipHash);
+  const hits = await redis.incr(key);
+  if (hits === 1) {
+    await redis.expire(key, RATE_LIMIT_WINDOW_SEC);
+  }
+  return hits > RATE_LIMIT_MAX_POSTS;
+}
+
 export default async function handler(req, res) {
-  // CORS & Cache control headers
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
-  };
-
-  const isEdge = !res || typeof res.status !== 'function';
-
-  const sendEdgeResponse = (status, data) => {
-    return new Response(JSON.stringify(data), {
-      status,
-      headers: { ...headers, 'Content-Type': 'application/json' },
-    });
-  };
-
-  const sendNodeResponse = (status, data) => {
-    Object.entries(headers).forEach(([k, v]) => res.setHeader(k, v));
-    return res.status(status).json(data);
-  };
-
-  const respond = (status, data) => {
-    if (isEdge) {
-      return sendEdgeResponse(status, data);
-    }
-    return sendNodeResponse(status, data);
-  };
-
+  const { isEdge, respond, handleOptions } = createResponder(req, res, { allowCors: true });
   const method = req.method || 'GET';
 
-  if (method === 'OPTIONS') {
-    if (isEdge) {
-      return new Response(null, { status: 200, headers });
-    }
-    Object.entries(headers).forEach(([k, v]) => res.setHeader(k, v));
-    return res.status(200).end();
-  }
+  if (method === 'OPTIONS') return handleOptions();
 
   const redis = getRedisInstance();
-
   if (!redis) {
     return respond(200, {
       success: false,
       configured: false,
-      message: 'Upstash Redis environment variables are not configured yet.',
+      message: 'Upstash Redis environment variables are not configured.',
       totalVisits: null,
+      uniqueVisitors: null,
     });
   }
 
   try {
-    const userAgent = isEdge ? req.headers.get('user-agent') : req.headers?.['user-agent'];
+    const userAgent = getHeader(req, isEdge, 'user-agent');
 
     if (method === 'POST') {
-      // Discard bot automated increments
-      if (isBotRequest(userAgent)) {
-        const currentCount = await getCurrentViewsCount(redis);
-        return respond(200, {
-          success: true,
-          isNewVisitor: false,
-          totalVisits: currentCount,
+      const ipHash = hashIpForRateLimit(req, isEdge);
+      if (await isRateLimited(redis, ipHash)) {
+        return respond(429, {
+          success: false,
+          configured: true,
+          error: 'Too many requests. Please try again shortly.',
+          totalVisits: null,
         });
       }
 
-      let body = {};
-      if (isEdge && typeof req.json === 'function') {
-        try {
-          body = await req.json();
-        } catch {
-          body = {};
+      if (isBotRequest(userAgent)) {
+        const totalVisits = await getCurrentViewsCount(redis);
+        return respond(200, {
+          success: true,
+          configured: true,
+          totalVisits,
+        });
+      }
+
+      const body = await readJsonBody(req, isEdge);
+      const visitorId = body?.visitorId;
+      const sessionId = body?.sessionId;
+
+      if (isValidClientId(visitorId)) {
+        await redis.sadd(KEYS.UNIQUE_SET, visitorId);
+      }
+
+      let totalVisits;
+      if (isValidClientId(sessionId)) {
+        const isNewSession = await redis.sadd(KEYS.SESSION_SET, sessionId);
+        const today = getIstDateString();
+
+        if (isValidClientId(visitorId)) {
+          await redis.sadd(KEYS.dailyUnique(today), visitorId);
+        }
+
+        if (isNewSession === 1) {
+          await getCurrentViewsCount(redis);
+          totalVisits = Number(await redis.incr(KEYS.TOTAL_VIEWS));
+
+          const { device, browser, os } = parseUserAgent(userAgent);
+          const country = safeDecodeHeader(getHeader(req, isEdge, 'x-vercel-ip-country')) || 'Unknown';
+          const cityRaw = safeDecodeHeader(getHeader(req, isEdge, 'x-vercel-ip-city'));
+          const city = cityRaw ? `${cityRaw}, ${country}` : country === 'Unknown' ? 'Unknown' : country;
+          const referrer = parseReferrerHost(body?.referrer);
+          const path = sanitizePath(body?.path);
+
+          const eventPayload = JSON.stringify({
+            ts: new Date().toISOString(),
+            date: today,
+            vid: isValidClientId(visitorId) ? visitorId.slice(0, 12) : 'anonymous',
+            device,
+            browser,
+            os,
+            country,
+            city,
+            referrer,
+            path,
+          });
+
+          await Promise.all([
+            redis.incr(KEYS.dailyViews(today)),
+            redis.hincrby(KEYS.COUNTRIES, country, 1),
+            redis.hincrby(KEYS.CITIES, city, 1),
+            redis.hincrby(KEYS.BROWSERS, browser, 1),
+            redis.hincrby(KEYS.OS, os, 1),
+            redis.hincrby(KEYS.DEVICES, device, 1),
+            redis.hincrby(KEYS.REFERRERS, referrer, 1),
+            redis.hincrby(KEYS.PAGES, path, 1),
+            redis.lpush(KEYS.EVENTS_LIST, eventPayload),
+          ]);
+          await redis.ltrim(KEYS.EVENTS_LIST, 0, 199);
+        } else {
+          totalVisits = await getCurrentViewsCount(redis);
         }
       } else {
-        body = req.body;
-        if (typeof body === 'string') {
-          try {
-            body = JSON.parse(body);
-          } catch {
-            body = {};
-          }
-        }
+        totalVisits = await getCurrentViewsCount(redis);
       }
 
-      const visitorId = body?.visitorId || body?.sessionId;
-
-      // Unique Visitor Tracking: atomic Redis Set membership check
-      if (visitorId && typeof visitorId === 'string' && visitorId.length >= 8 && visitorId.length <= 128) {
-        // SADD returns 1 if member was newly added, 0 if it already existed in the set
-        const isNewVisitor = await redis.sadd(UNIQUE_SET_KEY, visitorId);
-
-        if (isNewVisitor === 1) {
-          // Genuinely new visitor: increment total counter exactly once
-          await getCurrentViewsCount(redis);
-          const newCount = await redis.incr(TOTAL_VIEWS_KEY);
-          return respond(200, {
-            success: true,
-            isNewVisitor: true,
-            totalVisits: Number(newCount),
-          });
-        } else {
-          // Returning visitor: already counted previously. Return current count without incrementing.
-          const currentCount = await getCurrentViewsCount(redis);
-          return respond(200, {
-            success: true,
-            isNewVisitor: false,
-            totalVisits: currentCount,
-          });
-        }
-      }
-
-      // If no valid visitorId provided, do not increment arbitrarily
-      const currentCount = await getCurrentViewsCount(redis);
       return respond(200, {
         success: true,
-        isNewVisitor: false,
-        totalVisits: currentCount,
+        configured: true,
+        totalVisits,
       });
     }
 
     if (method === 'GET') {
-      const currentCount = await getCurrentViewsCount(redis);
+      const totalVisits = await getCurrentViewsCount(redis);
       return respond(200, {
         success: true,
-        totalVisits: currentCount,
+        configured: true,
+        totalVisits,
       });
     }
 
@@ -176,8 +178,10 @@ export default async function handler(req, res) {
     console.error('Visitor counter API error:', error);
     return respond(500, {
       success: false,
+      configured: true,
       error: 'Failed to process visitor count',
       totalVisits: null,
+      uniqueVisitors: null,
     });
   }
 }

@@ -9,14 +9,44 @@ export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
+    setFallbackUrl(null);
+
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedMsg = form.message.trim();
+
+    if (trimmedName.length < 2) {
+      setErrorMsg("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (trimmedMsg.length < 5) {
+      setErrorMsg("Please enter a short message (at least 5 characters).");
+      return;
+    }
+
     setLoading(true);
-    const text = `Name: ${form.name}%0AEmail: ${form.email}%0AMessage: ${form.message}`;
-    window.open(`https://wa.me/918601317580?text=${text}`, "_blank");
+    const text = encodeURIComponent(`Name: ${trimmedName}\nEmail: ${trimmedEmail}\nMessage: ${trimmedMsg}`);
+    const whatsappUrl = `https://wa.me/918601317580?text=${text}`;
+    const popup = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     setLoading(false);
+
+    if (!popup) {
+      setFallbackUrl(whatsappUrl);
+      setErrorMsg("Popup was blocked by your browser. Use the direct WhatsApp link below to send your message.");
+      return;
+    }
+
     setDone(true);
     setTimeout(() => setDone(false), 4500);
     setForm({ name: "", email: "", message: "" });
@@ -193,6 +223,18 @@ export default function Contact() {
                   style={{ ...inputStyle("message"), resize: "none" as const }}
                 />
               </div>
+              {errorMsg && (
+                <div role="alert" style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 10, background: isDay ? "rgba(185,28,28,0.08)" : "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)", color: isDay ? "#B91C1C" : "#FCA5A5", fontSize: 12, fontFamily: "Inter,sans-serif", lineHeight: 1.5 }}>
+                  {errorMsg}
+                  {fallbackUrl && (
+                    <div style={{ marginTop: 6 }}>
+                      <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" style={{ color: isDay ? "#5136BD" : "#00F5FF", fontWeight: 600, textDecoration: "underline" }}>
+                        Open WhatsApp directly ↗
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
               <button
                 type="submit"
                 disabled={loading}
@@ -215,7 +257,7 @@ export default function Contact() {
                   boxShadow: isDay ? "0 8px 24px rgba(128,101,232,0.28)" : "0 0 28px rgba(0,245,255,0.22)",
                 }}
               >
-                {done ? "✓ Message Sent!" : loading ? <><Zap size={15} /> Sending...</> : <><Send size={15} /> Send to WhatsApp</>}
+                {done ? "✓ Opened in WhatsApp" : loading ? <><Zap size={15} /> Opening...</> : <><Send size={15} /> Send to WhatsApp</>}
               </button>
             </div>
           </form>

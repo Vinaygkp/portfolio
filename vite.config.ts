@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import path from 'path'
+import { pathToFileURL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 
@@ -16,19 +17,33 @@ function figmaAssetResolver() {
   }
 }
 
-// Dev server middleware: serves /api/visitors during local `npm run dev`
+// Dev server middleware: serves /api/* routes during local `npm run dev`
 function apiDevPlugin() {
   return {
     name: 'api-dev-server',
     configureServer(server: any) {
       server.middlewares.use(async (req: any, res: any, next: any) => {
-        if (req.url && (req.url.startsWith('/api/visitors') || req.url.startsWith('/api/visits'))) {
+        const cleanUrl = (req.url || '').split('?')[0];
+        const routeMap: Record<string, string> = {
+          '/api/visits': 'api/visits.js',
+          '/api/visitors': 'api/visits.js',
+          '/api/admin/login': 'api/admin/login.js',
+          '/api/admin/logout': 'api/admin/logout.js',
+          '/api/admin/session': 'api/admin/session.js',
+          '/api/admin/analytics': 'api/admin/analytics.js',
+        };
+        const targetModule = routeMap[cleanUrl];
+
+        if (targetModule) {
           try {
             const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
             if (env.UPSTASH_REDIS_REST_URL) process.env.UPSTASH_REDIS_REST_URL = env.UPSTASH_REDIS_REST_URL;
             if (env.UPSTASH_REDIS_REST_TOKEN) process.env.UPSTASH_REDIS_REST_TOKEN = env.UPSTASH_REDIS_REST_TOKEN;
+            if (env.ADMIN_PASSWORD) process.env.ADMIN_PASSWORD = env.ADMIN_PASSWORD;
+            if (env.ADMIN_SESSION_SECRET) process.env.ADMIN_SESSION_SECRET = env.ADMIN_SESSION_SECRET;
 
-            const { default: handler } = await import('./api/visits.js');
+            const moduleUrl = pathToFileURL(path.resolve(process.cwd(), targetModule)).href;
+            const { default: handler } = await import(/* @vite-ignore */ moduleUrl);
 
             const executeHandler = async (bodyContent: string) => {
               req.body = bodyContent;

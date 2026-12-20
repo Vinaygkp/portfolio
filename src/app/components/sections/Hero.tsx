@@ -276,8 +276,8 @@ export default function Hero() {
               </div>
             </div>
 
-            <p style={{ fontSize: 14, color: isDay ? "#514B63" : "rgba(255,255,255,0.36)", maxWidth: 440, lineHeight: 1.8, fontFamily: "Inter,sans-serif", animation: "fade-up 0.8s 0.7s both", marginBottom: 28 }}>
-              B.Tech Electronics &amp; Communication Engineering undergraduate focused on software engineering, building full-stack web and mobile applications, backend services, RESTful APIs, and applied machine learning solutions.
+            <p style={{ fontSize: 14, color: isDay ? "#514B63" : "rgba(255,255,255,0.36)", maxWidth: 460, lineHeight: 1.8, fontFamily: "Inter,sans-serif", animation: "fade-up 0.8s 0.7s both", marginBottom: 28 }}>
+              B.Tech Electronics &amp; Communication Engineering undergraduate at ABES Engineering College (2024–2028) focused on full-stack web and mobile application development, backend services, and RESTful APIs using JavaScript, TypeScript, Python, Node.js, FastAPI, PostgreSQL, MySQL, MongoDB, and applied machine learning.
             </p>
 
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", animation: "fade-up 0.8s 0.9s both", marginBottom: 36 }}>

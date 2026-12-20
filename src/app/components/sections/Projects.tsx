@@ -151,6 +151,20 @@ function ProjectCard({ p }: { p: ProjectItem }) {
 
       <div style={{ padding: "clamp(20px, 4vw, 28px)", display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
         <div>
+          {(p.featured || p.statusLabel) && (
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+              {p.featured && (
+                <span style={{ padding: "2px 9px", borderRadius: 999, fontSize: 10, fontFamily: "JetBrains Mono,monospace", fontWeight: 600, background: `${accent}18`, border: `1px solid ${accent}40`, color: accent }}>
+                  Featured
+                </span>
+              )}
+              {p.statusLabel && !p.liveUrl && !p.githubUrl && (
+                <span style={{ padding: "2px 9px", borderRadius: 999, fontSize: 10, fontFamily: "JetBrains Mono,monospace", fontWeight: 500, background: isDay ? "#F0EEFF" : "rgba(255,255,255,0.05)", border: "1px solid var(--border-subtle)", color: "var(--text-subtle)" }}>
+                  {p.statusLabel}
+                </span>
+              )}
+            </div>
+          )}
           <h3 style={{ fontSize: 22, fontWeight: 700, color: "var(--text-primary)", fontFamily: "Outfit,sans-serif", marginBottom: 12 }}>
             {p.title}
           </h3>

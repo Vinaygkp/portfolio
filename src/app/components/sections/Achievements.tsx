@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Award, Code2, Github, Trophy, Zap } from "lucide-react";
+import { Award, Code2, Trophy, Zap } from "lucide-react";
 import Section from "../common/Section";
 import SectionHeader from "../common/SectionHeader";
 import { dayTextColor } from "../../utils/themeColors";
@@ -65,11 +65,10 @@ export default function Achievements() {
   }, []);
 
   const stats = [
-    { label: "Projects Completed", value: 10, suffix: "+", icon: <Code2 size={20} />, color: "#00F5FF" },
-    { label: "GitHub Contributions", value: 100, suffix: "+", icon: <Github size={20} />, color: "#8B5CF6" },
-    { label: "Health ID Users", value: 100, suffix: "+", icon: <Award size={20} />, color: "#3B82F6" },
+    { label: "Featured Projects", value: 6, suffix: "", icon: <Code2 size={20} />, color: "#00F5FF" },
     { label: "Hackathons Joined", value: 7, suffix: "+", icon: <Trophy size={20} />, color: "#10B981" },
-    { label: "Leetcode", value: 40, suffix: "+", icon: <Trophy size={20} />, color: "#FF0000" },
+    { label: "Health ID Users", value: 100, suffix: "+", icon: <Award size={20} />, color: "#3B82F6" },
+    { label: "Weeks AI Internship", value: 6, suffix: "", icon: <Zap size={20} />, color: "#8B5CF6" },
   ];
 
   const trainingHighlights = [
