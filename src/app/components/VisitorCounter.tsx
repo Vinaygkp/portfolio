@@ -233,7 +233,7 @@ export default function VisitorCounter() {
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        margin: "8px auto 4px",
+        margin: 0,
       }}
     >
       <div
@@ -242,9 +242,10 @@ export default function VisitorCounter() {
         style={{
           display: "inline-flex",
           alignItems: "center",
-          gap: 11,
-          padding: "6px 14px",
+          gap: 9,
+          padding: "5px 12px",
           borderRadius: 9999,
+          whiteSpace: "nowrap",
           background: isDay
             ? (isHovered ? "rgba(255, 255, 255, 0.88)" : "rgba(255, 255, 255, 0.72)")
             : (isHovered ? "rgba(255, 255, 255, 0.05)" : "rgba(255, 255, 255, 0.03)"),
