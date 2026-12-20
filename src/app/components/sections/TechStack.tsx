@@ -29,7 +29,7 @@ function TechCard({ t }: { t: SkillDef }) {
       }}
     >
       <div style={{ width: 48, height: 48, borderRadius: 12, background: t.bg, display: "flex", alignItems: "center", justifyContent: "center", transition: "transform 0.3s" }}>
-        <img src={t.icon} alt={t.name} style={{ width: "26px", height: "26px" }} />
+        <img src={t.icon} alt={t.name} loading="lazy" decoding="async" style={{ width: "26px", height: "26px" }} />
       </div>
       <div style={{ fontSize: 12, fontWeight: 600, fontFamily: "sans-serif", color: hov ? "var(--text-primary)" : isDay ? "#29233D" : "var(--text-muted)", transition: "color 0.3s", textAlign: "center" }}>
         {t.name}

@@ -31,7 +31,7 @@ function SkillPill({ s }: { s: SkillDef }) {
       }}
     >
       <div style={{ width: 36, height: 36, borderRadius: 10, background: s.bg, display: "flex", alignItems: "center", justifyContent: "center", transition: "transform 0.3s ease" }}>
-        <img src={s.icon} alt={s.name} style={{ width: 20, height: 20, objectFit: "contain" }} />
+        <img src={s.icon} alt={s.name} loading="lazy" decoding="async" style={{ width: 20, height: 20, objectFit: "contain" }} />
       </div>
       <div>
         <div style={{ color: isDay ? "#211B35" : hov ? "#fff" : "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", transition: "color 0.3s" }}>{s.name}</div>

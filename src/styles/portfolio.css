@@ -227,6 +227,11 @@ html, body {
   }
 }
 
+.project-card-actions:focus-within {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
 @media (max-width: 900px), (hover: none) {
   .project-card-actions {
     opacity: 1 !important;
