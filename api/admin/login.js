@@ -3,7 +3,7 @@ import {
   buildSessionCookie,
   createSessionToken,
   isAdminConfigured,
-  verifyAdminPassword,
+  verifyAdminCredentials,
 } from '../_lib/auth.js';
 
 export default async function handler(req, res) {
@@ -23,34 +23,47 @@ export default async function handler(req, res) {
     });
   }
 
-  const redis = getRedisInstance();
-  if (redis) {
-    const ipHash = hashIpForRateLimit(req, isEdge);
-    const rlKey = `portfolio:admin_rl:${ipHash}`;
-    const attempts = await redis.incr(rlKey);
-    if (attempts === 1) await redis.expire(rlKey, 300);
-    if (attempts > 15) {
-      return respond(429, {
+  try {
+    const redis = getRedisInstance();
+    if (redis) {
+      try {
+        const ipHash = hashIpForRateLimit(req, isEdge);
+        const rlKey = `portfolio:admin_rl:${ipHash}`;
+        const attempts = await redis.incr(rlKey);
+        if (attempts === 1) await redis.expire(rlKey, 300);
+        if (attempts > 15) {
+          return respond(429, {
+            success: false,
+            configured: true,
+            error: 'Too many login attempts. Please wait a few minutes.',
+          });
+        }
+      } catch (rlErr) {
+        console.error('Admin login rate-limit check failed:', rlErr);
+      }
+    }
+
+    const body = await readJsonBody(req, isEdge);
+    if (!verifyAdminCredentials(body?.username, body?.password)) {
+      return respond(401, {
         success: false,
         configured: true,
-        error: 'Too many login attempts. Please wait a few minutes.',
+        error: 'Invalid username or password.',
       });
     }
-  }
 
-  const body = await readJsonBody(req, isEdge);
-  if (!verifyAdminPassword(body?.password)) {
-    return respond(401, {
+    const token = createSessionToken();
+    return respond(
+      200,
+      { success: true, configured: true, authenticated: true },
+      { 'Set-Cookie': buildSessionCookie(token, 86400) }
+    );
+  } catch (error) {
+    console.error('Admin login API error:', error);
+    return respond(500, {
       success: false,
       configured: true,
-      error: 'Invalid admin password.',
+      error: 'Authentication service error.',
     });
   }
-
-  const token = createSessionToken();
-  return respond(
-    200,
-    { success: true, configured: true, authenticated: true },
-    { 'Set-Cookie': buildSessionCookie(token, 86400) }
-  );
 }

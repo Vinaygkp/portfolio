@@ -126,9 +126,9 @@ function HeroSkillBadge({ text, delayIndex }: { text: string; delayIndex: number
 
 export default function Hero() {
   const { isDay } = useTheme();
+  const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [roleIdx, setRoleIdx] = useState(0);
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const iv = setInterval(() => setRoleIdx((i) => (i + 1) % ROLES.length), 2800);
@@ -136,8 +136,12 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
-    const fn = (e: MouseEvent) =>
-      setMouse({ x: (e.clientX - innerWidth / 2) / innerWidth, y: (e.clientY - innerHeight / 2) / innerHeight });
+    const fn = (e: MouseEvent) => {
+      const el = sectionRef.current;
+      if (!el) return;
+      el.style.setProperty("--mx", String((e.clientX - innerWidth / 2) / innerWidth));
+      el.style.setProperty("--my", String((e.clientY - innerHeight / 2) / innerHeight));
+    };
     window.addEventListener("mousemove", fn, { passive: true });
     return () => window.removeEventListener("mousemove", fn);
   }, []);
@@ -244,18 +248,18 @@ export default function Hero() {
   }, [isDay]);
 
   return (
-    <section id="hero" style={{ minHeight: "100vh", height: "auto", width: "100%", display: "flex", alignItems: "center", position: "relative", overflow: "hidden", background: "transparent", boxSizing: "border-box", padding: "clamp(80px, 12vh, 120px) 0 clamp(40px, 6vh, 60px)" }}>
+    <section ref={sectionRef} id="hero" style={{ minHeight: "100vh", height: "auto", width: "100%", display: "flex", alignItems: "center", position: "relative", overflow: "hidden", background: "transparent", boxSizing: "border-box", padding: "clamp(80px, 12vh, 120px) 0 clamp(40px, 6vh, 60px)" }}>
       <canvas ref={canvasRef} style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none" }} />
 
-      <div style={{ position: "absolute", top: "6%", left: "2%", width: 720, height: 720, borderRadius: "50%", background: isDay ? "radial-gradient(circle,rgba(128,101,232,0.16) 0%,rgba(229,243,255,0.22) 45%,transparent 72%)" : "radial-gradient(circle,rgba(0,245,255,0.06) 0%,transparent 70%)", filter: "blur(56px)", animation: "aurora 22s ease-in-out infinite", transform: `translate(${mouse.x * 28}px,${mouse.y * 28}px)`, transition: "transform 0.25s ease", pointerEvents: "none", zIndex: 1 }} />
-      <div style={{ position: "absolute", bottom: "8%", right: "2%", width: 640, height: 640, borderRadius: "50%", background: isDay ? "radial-gradient(circle,rgba(104,169,245,0.18) 0%,rgba(255,240,246,0.35) 50%,transparent 72%)" : "radial-gradient(circle,rgba(139,92,246,0.08) 0%,transparent 70%)", filter: "blur(56px)", animation: "aurora 28s ease-in-out infinite reverse", transform: `translate(${-mouse.x * 18}px,${-mouse.y * 18}px)`, transition: "transform 0.25s ease", pointerEvents: "none", zIndex: 1 }} />
-      <div style={{ position: "absolute", top: "45%", left: "50%", width: 1000, height: 1000, borderRadius: "50%", background: isDay ? "radial-gradient(circle,rgba(255,240,246,0.45) 0%,rgba(240,238,255,0.25) 45%,transparent 72%)" : "radial-gradient(circle,rgba(59,130,246,0.03) 0%,transparent 70%)", filter: "blur(80px)", transform: `translate(-50%,-50%) translate(${mouse.x * 10}px,${mouse.y * 10}px)`, transition: "transform 0.25s ease", pointerEvents: "none", zIndex: 1 }} />
+      <div style={{ position: "absolute", top: "6%", left: "2%", width: 720, height: 720, borderRadius: "50%", background: isDay ? "radial-gradient(circle,rgba(128,101,232,0.16) 0%,rgba(229,243,255,0.22) 45%,transparent 72%)" : "radial-gradient(circle,rgba(0,245,255,0.06) 0%,transparent 70%)", filter: "blur(56px)", animation: "aurora 22s ease-in-out infinite", transform: "translate(calc(var(--mx, 0) * 28px), calc(var(--my, 0) * 28px))", transition: "transform 0.25s ease", pointerEvents: "none", zIndex: 1 }} />
+      <div style={{ position: "absolute", bottom: "8%", right: "2%", width: 640, height: 640, borderRadius: "50%", background: isDay ? "radial-gradient(circle,rgba(104,169,245,0.18) 0%,rgba(255,240,246,0.35) 50%,transparent 72%)" : "radial-gradient(circle,rgba(139,92,246,0.08) 0%,transparent 70%)", filter: "blur(56px)", animation: "aurora 28s ease-in-out infinite reverse", transform: "translate(calc(var(--mx, 0) * -18px), calc(var(--my, 0) * -18px))", transition: "transform 0.25s ease", pointerEvents: "none", zIndex: 1 }} />
+      <div style={{ position: "absolute", top: "45%", left: "50%", width: 1000, height: 1000, borderRadius: "50%", background: isDay ? "radial-gradient(circle,rgba(255,240,246,0.45) 0%,rgba(240,238,255,0.25) 45%,transparent 72%)" : "radial-gradient(circle,rgba(59,130,246,0.03) 0%,transparent 70%)", filter: "blur(80px)", transform: "translate(-50%,-50%) translate(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * 10px))", transition: "transform 0.25s ease", pointerEvents: "none", zIndex: 1 }} />
 
       <div style={{ position: "fixed", inset: 0, zIndex: 0, backgroundImage: "linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px)", backgroundSize: "80px 80px", pointerEvents: "none" }} />
 
       <div style={{ position: "relative", zIndex: 2, maxWidth: "min(92%, 1300px)", margin: "0 auto", padding: "0 clamp(16px, 3vw, 24px)", width: "100%", boxSizing: "border-box" }}>
         <div className="hero-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "clamp(32px, 5vw, 64px)", alignItems: "center", minHeight: "auto", boxSizing: "border-box" }}>
-          <div style={{ transform: `translate(${mouse.x * -10}px,${mouse.y * -10}px)`, transition: "transform 0.12s ease" }}>
+          <div style={{ transform: "translate(calc(var(--mx, 0) * -10px), calc(var(--my, 0) * -10px))", transition: "transform 0.12s ease" }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px 6px 8px", borderRadius: 100, background: isDay ? "rgba(16,185,129,0.16)" : "rgba(16,185,129,0.1)", border: isDay ? "1px solid rgba(4,120,87,0.3)" : "1px solid rgba(16,185,129,0.25)", marginBottom: 20, animation: "fade-up 0.8s 0.1s both" }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: isDay ? "#047857" : "#10B981", boxShadow: "0 0 8px rgba(16,185,129,0.8)", display: "inline-block", animation: "glow-pulse 2s ease-in-out infinite" }} />
               <span style={{ fontSize: 12, color: isDay ? "#065F46" : "rgba(16,185,129,0.9)", fontFamily: "JetBrains Mono,monospace", letterSpacing: "1px", fontWeight: isDay ? 600 : 400 }}>Available for opportunities</span>
@@ -277,7 +281,7 @@ export default function Hero() {
             </div>
 
             <p style={{ fontSize: 14, color: isDay ? "#514B63" : "rgba(255,255,255,0.36)", maxWidth: 460, lineHeight: 1.8, fontFamily: "Inter,sans-serif", animation: "fade-up 0.8s 0.7s both", marginBottom: 28 }}>
-              B.Tech Electronics &amp; Communication Engineering undergraduate at ABES Engineering College (2024–2028) focused on full-stack web and mobile application development, backend services, and RESTful APIs using JavaScript, TypeScript, Python, Node.js, FastAPI, PostgreSQL, MySQL, MongoDB, and applied machine learning.
+           B.Tech ECE undergraduate at ABES Engineering College (2024–2028), focused on full-stack web and mobile development, backend engineering, and REST APIs. Skilled in JavaScript, TypeScript, Python, React, Node.js, FastAPI, databases, and applied machine learning. Interested in building practical and scalable software solutions.
             </p>
 
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", animation: "fade-up 0.8s 0.9s both", marginBottom: 36 }}>
@@ -287,7 +291,7 @@ export default function Hero() {
               <MagBtn variant="outline" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
                 Hire Me <ArrowUpRight size={14} style={{ marginLeft: 6 }} />
               </MagBtn>
-              <MagBtn variant="ghost" href={`${window.location.origin}/Vinay_Kumar.pdf`} download="Vinay_Kumar.pdf">
+              <MagBtn variant="ghost" href="/Vinay_Kumar.pdf" download="Vinay_Kumar.pdf">
                 <Download size={14} style={{ marginRight: 8 }} /> Resume
               </MagBtn>
             </div>
@@ -314,7 +318,7 @@ export default function Hero() {
             </div>
           </div>
 
-          <div style={{ transform: `translate(${mouse.x * 8}px,${mouse.y * 8}px)`, transition: "transform 0.12s ease", animation: "fade-up 0.8s 0.5s both" }}>
+          <div style={{ transform: "translate(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 8px))", transition: "transform 0.12s ease", animation: "fade-up 0.8s 0.5s both" }}>
             <HeroTerminal />
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16, justifyContent: "center" }}>
               {HERO_BADGES.map((badge, idx) => (

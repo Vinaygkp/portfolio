@@ -4,7 +4,7 @@ export const DAY_ACCENT_TEXT: Record<string, string> = {
   "#8B5CF6": "#5136BD",
   "#3B82F6": "#1D4ED8",
   "#10B981": "#047857",
-  "#F59E0B": "#B45309",
+  "#F59E0B": "#92400E",
   "#FF6B6B": "#B91C1C",
   "#EC4899": "#9D174D",
   "#FF0000": "#B91C1C",

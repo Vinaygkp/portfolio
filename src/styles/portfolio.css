@@ -98,13 +98,13 @@
   --bg-card-hover: rgba(255, 255, 255, 0.94);
   --bg-glass: rgba(255, 255, 255, 0.78);
   --bg-glass-strong: rgba(255, 255, 255, 0.9);
-  --bg-nav: rgba(247, 245, 255, 0.9);
-  --bg-mobile-menu: rgba(247, 245, 255, 0.98);
+  --bg-nav: rgba(247, 245, 255, 0.94);
+  --bg-mobile-menu: #F7F5FF;
   --text-primary: #211B35;
-  --text-secondary: #353047;
-  --text-muted: #514B63;
-  --text-subtle: #625B73;
-  --text-label: #514477;
+  --text-secondary: #2E2940;
+  --text-muted: #433D54;
+  --text-subtle: #524B63;
+  --text-label: #45396B;
   --text-nav: #29233D;
   --border-subtle: #E7E1F5;
   --border-strong: #D9CFF0;
@@ -152,9 +152,49 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track-left, .marquee-track-right { animation: none !important; }
   .theme-switcher-thumb { transition: none !important; }
   * { scroll-behavior: auto !important; }
+}
+
+.skills-marquee {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.skills-marquee-track {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  animation: skills-marquee-right 45s linear infinite;
+  animation-play-state: running;
+  will-change: transform;
+}
+
+.skills-marquee:hover .skills-marquee-track {
+  animation-play-state: running;
+}
+
+.skills-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  padding-right: 16px;
+}
+
+.skills-marquee-group .skill-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@keyframes skills-marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .reveal {
@@ -170,6 +210,9 @@ html, body {
 }
 
 .nav-desktop-links {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   gap: 32px;
   align-items: center;

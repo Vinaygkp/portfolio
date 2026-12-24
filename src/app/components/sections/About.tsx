@@ -19,11 +19,10 @@ function AboutTimelineCard({ year, title, place, icon }: { year: string; title: 
         borderRadius: 12,
         background: isDay ? "rgba(255,255,255,0.74)" : hov ? "rgba(0,245,255,0.035)" : "rgba(255,255,255,0.02)",
         backdropFilter: isDay ? "blur(18px)" : undefined,
-        border: `1px solid ${
-          isDay
+        border: `1px solid ${isDay
             ? hov ? "#8065E8" : "#E7E1F5"
             : hov ? "rgba(0,245,255,0.16)" : "rgba(255,255,255,0.055)"
-        }`,
+          }`,
         cursor: "pointer",
         transition: "all 0.3s ease",
         transform: hov ? "translateX(6px)" : "translateX(0)",
@@ -82,8 +81,9 @@ export default function About() {
               }}
             >
               <img
-                src="./Vinay.png"
+                src="/Vinay.png"
                 alt="Vinay Kumar"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -94,11 +94,6 @@ export default function About() {
                 }}
               />
               <div style={{ position: "absolute", inset: 0, background: isDay ? "linear-gradient(to top, rgba(23,21,43,0.22) 0%, transparent 45%)" : "linear-gradient(to top, rgba(5,5,5,0.8) 0%, transparent 50%)", pointerEvents: "none" }} />
-            </div>
-
-            <div className="glass-strong" style={{ position: "absolute", bottom: "clamp(12px, 2vw, 20px)", right: "clamp(12px, 2vw, 20px)", borderRadius: 16, padding: "12px 18px", boxShadow: isDay ? "0 10px 28px rgba(23,21,43,0.12)" : "0 0 32px rgba(0,245,255,0.1)", border: isDay ? "1px solid #E3E5EF" : "1px solid rgba(0,245,255,0.2)", background: isDay ? "rgba(255,255,255,0.95)" : "rgba(10,10,10,0.8)", zIndex: 5 }}>
-              <div style={{ fontSize: 22, fontWeight: 800, color: "var(--accent-primary)", fontFamily: "Outfit,sans-serif", lineHeight: 1 }}>6 Wks</div>
-              <div style={{ fontSize: 10, color: "var(--text-muted)", fontFamily: "Inter,sans-serif", marginTop: 3 }}>AI Intern</div>
             </div>
           </div>
 
@@ -111,33 +106,81 @@ export default function About() {
                 </span>
               </div>
 
-              <p style={{ fontSize: 15.5, color: "var(--text-secondary)", lineHeight: 1.9, fontFamily: "Inter, sans-serif", margin: 0, paddingBottom: 24 }}>
+              <p style={{
+                fontSize: 15.5,
+                color: "var(--text-secondary)",
+                lineHeight: 1.9,
+                fontFamily: "Inter, sans-serif",
+                margin: 0,
+                paddingBottom: 24
+              }}>
                 👉 I'm{" "}
-                <span style={{ color: "var(--text-primary)", fontWeight: 700 }}>Vinay Kumar</span>, a{" "}
-                <span style={{ color: isDay ? "#1D4ED8" : "#3B82F6", fontWeight: 600 }}>B.Tech Electronics &amp; Communication Engineering</span> undergraduate (2024 – 2028) at{" "}
-                <span style={{ color: isDay ? "#B45309" : "#F59E0B", fontWeight: 600 }}>ABES Engineering College, Ghaziabad</span>, focused on software engineering, full-stack web and mobile applications, backend services, and RESTful APIs.
+                <span style={{ color: "var(--text-primary)", fontWeight: 700 }}>
+                  Vinay Kumar
+                </span>, a B.Tech{" "}
+                <span style={{ color: isDay ? "#1D4ED8" : "#3B82F6", fontWeight: 600 }}>
+                  Electronics &amp; Communication Engineering
+                </span>{" "}
+                undergraduate (2024–2028) at{" "}
+                <span style={{ color: isDay ? "#B45309" : "#F59E0B", fontWeight: 600 }}>
+                  ABES Engineering College, Ghaziabad
+                </span>, interested in software engineering, full-stack development, cybersecurity, artificial intelligence, and hardware design.
+
                 <br /><br />
-                👉 Proficient in{" "}
-                <span style={{ color: isDay ? "#047857" : "#10B981", fontWeight: 600 }}>JavaScript/TypeScript</span>,{" "}
-                <span style={{ color: isDay ? "#047857" : "#10B981", fontWeight: 600 }}>Python</span>,{" "}
-                <span style={{ color: isDay ? "#047857" : "#10B981", fontWeight: 600 }}>Node.js</span>, and{" "}
-                <span style={{ color: isDay ? "#047857" : "#10B981", fontWeight: 600 }}>FastAPI</span>, with hands-on experience in{" "}
-                <span style={{ color: isDay ? "#047857" : "#22C55E", fontWeight: 600 }}>React.js, React Native, PostgreSQL, MySQL, MongoDB</span>, and applied machine learning (<span style={{ color: isDay ? "#047857" : "#22C55E", fontWeight: 600 }}>scikit-learn</span>).
+
+                👉 Working with{" "}
+                <span style={{ color: isDay ? "#047857" : "#10B981", fontWeight: 600 }}>
+                  Java, C++, Python, JavaScript, and TypeScript
+                </span>, with practical experience in{" "}
+                <span style={{ color: isDay ? "#047857" : "#22C55E", fontWeight: 600 }}>
+                  React.js, React Native, Node.js, Express.js, FastAPI, and REST APIs
+                </span>. Familiar with{" "}
+                <span style={{ color: isDay ? "#047857" : "#22C55E", fontWeight: 600 }}>
+                  MongoDB, PostgreSQL, and MySQL
+                </span>{" "}
+                for database development and integration.
+
                 <br /><br />
-                👉 Strong foundation in{" "}
-                <span style={{ color: isDay ? "#5136BD" : "#A855F7", fontWeight: 600 }}>Core Computer Science</span> (DSA, OOP, OS, DBMS, Time &amp; Space Complexity),{" "}
-                <span style={{ color: isDay ? "#5136BD" : "#A855F7", fontWeight: 600 }}>Cybersecurity</span> (OWASP Top 10, Linux, Network &amp; Web Security), and engineering tools including{" "}
-                <span style={{ color: isDay ? "#5136BD" : "#A855F7", fontWeight: 600 }}>Cadence Virtuoso, Vivado (FPGA), Arduino, MATLAB, and LTspice</span>.
+
+                👉 Exploring{" "}
+                <span style={{ color: isDay ? "#5136BD" : "#A855F7", fontWeight: 600 }}>
+                  Artificial Intelligence &amp; Machine Learning
+                </span>{" "}
+                through Python, scikit-learn, and text classification, alongside{" "}
+                <span style={{ color: isDay ? "#5136BD" : "#A855F7", fontWeight: 600 }}>
+                  Cybersecurity
+                </span>, including Linux, Network Security, Web Application Security, and OWASP Top 10.
+
                 <br /><br />
-                👉 Demonstrated strong problem-solving and analytical skills through practical projects, an AI automation internship at{" "}
-                <span style={{ color: isDay ? "#9D174D" : "#EC4899", fontWeight: 600 }}>BharatCares®</span>, and{" "}
-                <span style={{ color: isDay ? "#9D174D" : "#EC4899", fontWeight: 600 }}>7+ hackathons</span>.
+
+                👉 Applying my ECE knowledge to{" "}
+                <span style={{ color: isDay ? "#5136BD" : "#A855F7", fontWeight: 600 }}>
+                  VLSI and Digital Hardware Design
+                </span>{" "}
+                using Cadence Virtuoso, Xilinx Vivado, FPGA, Arduino, MATLAB, and LTspice. Also building a foundation in{" "}
+                <span style={{ color: isDay ? "#5136BD" : "#A855F7", fontWeight: 600 }}>
+                  Data Structures &amp; Algorithms, OOP, Operating Systems, and DBMS
+                </span>.
+
                 <br /><br />
-                <span style={{ color: isDay ? "#B91C1C" : "#FF4D4F", fontWeight: 700, fontStyle: "italic", fontSize: "17px" }}>
-                  "Building digital experiences that are modern, scalable, and crafted with purpose."<br /><br />
-                </span>
-                <span style={{ color: isDay ? "#B45309" : "orange", fontWeight: 700, fontStyle: "italic", fontSize: "17px" }}>
-                  “Code is not just instructions for machines — it’s a way to turn imagination into reality, one bug at a time.”
+
+                👉 Gained practical exposure through an{" "}
+                <span style={{ color: isDay ? "#9D174D" : "#EC4899", fontWeight: 600 }}>
+                  AI Automation &amp; Intelligent Solutions internship at BharatCares® through IBM SkillsBuild
+                </span>, independent development projects, and participation in{" "}
+                <span style={{ color: isDay ? "#9D174D" : "#EC4899", fontWeight: 600 }}>
+                  7+ hackathons
+                </span>.
+
+                <br /><br />
+
+                <span style={{
+                  color: isDay ? "#B91C1C" : "#FF4D4F",
+                  fontWeight: 700,
+                  fontStyle: "italic",
+                  fontSize: "17px"
+                }}>
+                  "Building practical solutions through code, creativity, and continuous learning."
                 </span>
               </p>
             </div>

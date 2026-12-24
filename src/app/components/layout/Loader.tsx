@@ -4,7 +4,7 @@ import { useTheme } from "../../theme";
 export default function Loader({ onDone }: { onDone: () => void }) {
   const { isDay } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [phase, setPhase] = useState(0);
+  const [showProgress, setShowProgress] = useState(false);
   const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
 
@@ -53,8 +53,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
     };
     draw();
 
-    const t1 = setTimeout(() => setPhase(1), 1400);
-    const t2 = setTimeout(() => setPhase(2), 2400);
+    const t2 = setTimeout(() => setShowProgress(true), 2400);
     let prog = 0;
     const iv = setInterval(() => {
       prog = Math.min(prog + Math.random() * 3.5 + 0.8, 100);
@@ -66,7 +65,6 @@ export default function Loader({ onDone }: { onDone: () => void }) {
 
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
       clearTimeout(t4);
@@ -95,8 +93,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
             <polyline points="82,46 130,82" stroke="url(#lgVK)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray="80" strokeDashoffset="80" style={{ animation: "draw-path 0.7s 0.9s ease forwards" }} />
           </svg>
         </div>
-        {phase >= 1 && <div style={{ marginTop: 28, color: "var(--text-muted)", fontSize: 13, letterSpacing: "5px", textTransform: "uppercase", fontFamily: "Outfit,sans-serif", animation: "fade-up 0.7s ease forwards" }} />}
-        {phase >= 2 && (
+        {showProgress && (
           <div style={{ marginTop: 50, animation: "fade-up 0.5s ease forwards" }}>
             <div style={{ color: "var(--text-muted)", fontSize: 11, letterSpacing: "3px", textTransform: "uppercase", fontFamily: "JetBrains Mono,monospace", marginBottom: 12 }}>Loading Portfolio...</div>
             <div style={{ width: "min(280px, 80vw)", height: 2, background: "var(--border-subtle)", borderRadius: 1, overflow: "hidden", margin: "0 auto" }}>

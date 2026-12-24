@@ -24,6 +24,19 @@ export function verifyAdminPassword(candidate) {
   return crypto.timingSafeEqual(a, b);
 }
 
+export function verifyAdminUsername(candidate) {
+  if (typeof candidate !== 'string') return false;
+  const expectedUser = (process.env.ADMIN_USERNAME || 'vinay').trim().toLowerCase();
+  const normalized = candidate.trim().toLowerCase();
+  const a = crypto.createHash('sha256').update(normalized).digest();
+  const b = crypto.createHash('sha256').update(expectedUser).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+export function verifyAdminCredentials(username, password) {
+  return verifyAdminUsername(username) && verifyAdminPassword(password);
+}
+
 export function createSessionToken() {
   const payload = Buffer.from(
     JSON.stringify({

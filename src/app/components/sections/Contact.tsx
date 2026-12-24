@@ -38,15 +38,12 @@ export default function Contact() {
     setLoading(true);
     const text = encodeURIComponent(`Name: ${trimmedName}\nEmail: ${trimmedEmail}\nMessage: ${trimmedMsg}`);
     const whatsappUrl = `https://wa.me/918601317580?text=${text}`;
-    const popup = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-    setLoading(false);
-
-    if (!popup) {
-      setFallbackUrl(whatsappUrl);
-      setErrorMsg("Popup was blocked by your browser. Use the direct WhatsApp link below to send your message.");
-      return;
+    const popup = window.open(whatsappUrl, "_blank");
+    if (popup) {
+      popup.opener = null;
     }
-
+    setLoading(false);
+    setFallbackUrl(whatsappUrl);
     setDone(true);
     setTimeout(() => setDone(false), 4500);
     setForm({ name: "", email: "", message: "" });
@@ -70,17 +67,17 @@ export default function Contact() {
   return (
     <Section id="contact">
       <div style={{ maxWidth: 1160, margin: "0 auto", padding: "0 clamp(16px, 4vw, 24px)" }}>
-        <SectionHeader num="08" eyebrow="Contact" title="Let's Build" accent="Something Together" />
+        <SectionHeader num="07" eyebrow="Contact" title="Let's Build" accent="Something Together" />
         <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: "clamp(32px, 5vw, 56px)" }}>
           <div>
             <div style={{ marginBottom: 20 }}>
               <h3 style={{ fontSize: 28, fontWeight: 800, color: "var(--text-primary)", fontFamily: "Outfit, sans-serif", marginBottom: 12, letterSpacing: "-0.5px" }}>
                 Get in{" "}
-                <span style={{ backgroundImage: isDay ? "linear-gradient(90deg, #8065E8, #68A9F5)" : "linear-gradient(90deg, #00F5FF, #3B82F6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+                <span style={{ backgroundImage: isDay ? "linear-gradient(90deg, #5136BD, #2563EB)" : "linear-gradient(90deg, #00F5FF, #3B82F6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
                   touch
                 </span>
               </h3>
-              <div style={{ width: 60, height: 3, background: isDay ? "linear-gradient(90deg, #8065E8, transparent)" : "linear-gradient(90deg, #00F5FF, transparent)", borderRadius: 2 }} />
+              <div style={{ width: 60, height: 3, background: isDay ? "linear-gradient(90deg, #5136BD, transparent)" : "linear-gradient(90deg, #00F5FF, transparent)", borderRadius: 2 }} />
             </div>
 
             {[
@@ -131,11 +128,11 @@ export default function Contact() {
               <div style={{ marginBottom: 20 }}>
                 <h3 style={{ fontSize: 20, fontWeight: 500, color: "var(--text-primary)", fontFamily: "Outfit, sans-serif", marginBottom: 10, letterSpacing: "-0.5px" }}>
                   Follow{" "}
-                  <span style={{ backgroundImage: isDay ? "linear-gradient(90deg, #8065E8, #68A9F5)" : "linear-gradient(90deg, #00F5FF, #3B82F6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+                  <span style={{ backgroundImage: isDay ? "linear-gradient(90deg, #5136BD, #2563EB)" : "linear-gradient(90deg, #00F5FF, #3B82F6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
                     Me
                   </span>
                 </h3>
-                <div style={{ width: 60, height: 3, background: isDay ? "linear-gradient(90deg, #8065E8, transparent)" : "linear-gradient(90deg, #00F5FF, transparent)", borderRadius: 2 }} />
+                <div style={{ width: 60, height: 3, background: isDay ? "linear-gradient(90deg, #5136BD, transparent)" : "linear-gradient(90deg, #00F5FF, transparent)", borderRadius: 2 }} />
               </div>
 
               <div className="flex gap-4 flex-wrap">
@@ -189,10 +186,11 @@ export default function Contact() {
             >
               {(["name", "email"] as const).map((key) => (
                 <div key={key} style={{ marginBottom: 18 }}>
-                  <label style={{ display: "block", color: isDay ? "#514477" : "var(--text-subtle)", fontSize: 10, fontFamily: "JetBrains Mono,monospace", textTransform: "uppercase", letterSpacing: "2.5px", fontWeight: isDay ? 600 : 400, marginBottom: 8 }}>
+                  <label htmlFor={`contact-${key}`} style={{ display: "block", color: isDay ? "#514477" : "var(--text-subtle)", fontSize: 10, fontFamily: "JetBrains Mono,monospace", textTransform: "uppercase", letterSpacing: "2.5px", fontWeight: isDay ? 600 : 400, marginBottom: 8 }}>
                     {key.charAt(0).toUpperCase() + key.slice(1)}
                   </label>
                   <input
+                    id={`contact-${key}`}
                     type={key === "email" ? "email" : "text"}
                     placeholder={key === "name" ? "Your full name" : "your@email.com"}
                     value={form[key]}
@@ -207,10 +205,11 @@ export default function Contact() {
                 </div>
               ))}
               <div style={{ marginBottom: 24 }}>
-                <label style={{ display: "block", color: isDay ? "#514477" : "var(--text-subtle)", fontSize: 10, fontFamily: "JetBrains Mono,monospace", textTransform: "uppercase", letterSpacing: "2.5px", fontWeight: isDay ? 600 : 400, marginBottom: 8 }}>
+                <label htmlFor="contact-message" style={{ display: "block", color: isDay ? "#514477" : "var(--text-subtle)", fontSize: 10, fontFamily: "JetBrains Mono,monospace", textTransform: "uppercase", letterSpacing: "2.5px", fontWeight: isDay ? 600 : 400, marginBottom: 8 }}>
                   Message
                 </label>
                 <textarea
+                  id="contact-message"
                   placeholder="Tell me about your project..."
                   value={form.message}
                   onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
@@ -226,13 +225,6 @@ export default function Contact() {
               {errorMsg && (
                 <div role="alert" style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 10, background: isDay ? "rgba(185,28,28,0.08)" : "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)", color: isDay ? "#B91C1C" : "#FCA5A5", fontSize: 12, fontFamily: "Inter,sans-serif", lineHeight: 1.5 }}>
                   {errorMsg}
-                  {fallbackUrl && (
-                    <div style={{ marginTop: 6 }}>
-                      <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" style={{ color: isDay ? "#5136BD" : "#00F5FF", fontWeight: 600, textDecoration: "underline" }}>
-                        Open WhatsApp directly ↗
-                      </a>
-                    </div>
-                  )}
                 </div>
               )}
               <button
@@ -259,6 +251,14 @@ export default function Contact() {
               >
                 {done ? "✓ Opened in WhatsApp" : loading ? <><Zap size={15} /> Opening...</> : <><Send size={15} /> Send to WhatsApp</>}
               </button>
+              {done && fallbackUrl && (
+                <div style={{ marginTop: 10, textAlign: "center", fontSize: 12, color: "var(--text-muted)", fontFamily: "Inter,sans-serif" }}>
+                  Didn't open automatically?{" "}
+                  <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" style={{ color: isDay ? "#5136BD" : "#00F5FF", fontWeight: 600, textDecoration: "underline" }}>
+                    Open WhatsApp directly ↗
+                  </a>
+                </div>
+              )}
             </div>
           </form>
         </div>

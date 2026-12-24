@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Award, Code2, Trophy, Zap } from "lucide-react";
+import { Code2, Trophy, Zap } from "lucide-react";
 import Section from "../common/Section";
 import SectionHeader from "../common/SectionHeader";
 import { dayTextColor } from "../../utils/themeColors";
@@ -54,7 +54,6 @@ function StatCard({ label, value, suffix, icon, color, run }: { label: string; v
 }
 
 export default function Achievements() {
-  const { isDay } = useTheme();
   const [run, setRun] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -64,28 +63,29 @@ export default function Achievements() {
     return () => obs.disconnect();
   }, []);
 
-  const stats = [
-    { label: "Featured Projects", value: 6, suffix: "", icon: <Code2 size={20} />, color: "#00F5FF" },
-    { label: "Hackathons Joined", value: 7, suffix: "+", icon: <Trophy size={20} />, color: "#10B981" },
-    { label: "Health ID Users", value: 100, suffix: "+", icon: <Award size={20} />, color: "#3B82F6" },
-    { label: "Weeks AI Internship", value: 6, suffix: "", icon: <Zap size={20} />, color: "#8B5CF6" },
-  ];
-
-  const trainingHighlights = [
-    {
-      title: "FPGA & Digital Logic Design (Vivado)",
-      desc: "Applied FPGA design concepts using Vivado to develop and simulate digital logic circuits through schematic and HDL-based workflows.",
-      color: "#00F5FF",
-      icon: <Zap size={20} />,
-    },
-    {
-      title: "Hackathons & Rapid Prototyping",
-      desc: "Participated in 7+ hackathons, collaborating with teams to develop functional prototypes under time constraints.",
-      color: "#10B981",
-      icon: <Trophy size={20} />,
-    },
-  ];
-
+const stats = [
+  {
+    label: "Featured Projects",
+    value: 10,
+    suffix: "+",
+    icon: <Code2 size={20} />,
+    color: "#00F5FF",
+  },
+  {
+    label: "Hackathons Participated",
+    value: 7,
+    suffix: "+",
+    icon: <Trophy size={20} />,
+    color: "#10B981",
+  },
+  {
+    label: "LeetCode Problems",
+    value: 200,
+    suffix: "+",
+    icon: <Zap size={20} />,
+    color: "#F59E0B",
+  },
+];
   return (
     <Section id="achievements">
       <div style={{ maxWidth: 1300, margin: "0 auto", padding: "0 clamp(16px, 4vw, 24px)" }}>
@@ -94,35 +94,6 @@ export default function Achievements() {
           {stats.map((s, i) => (
             <StatCard key={i} {...s} run={run} />
           ))}
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 320px),1fr))", gap: "clamp(14px, 2vw, 22px)", marginTop: "clamp(18px, 3vw, 28px)" }}>
-          {trainingHighlights.map((item, i) => {
-            const accent = dayTextColor(item.color, isDay);
-            return (
-              <div
-                key={i}
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 16,
-                  padding: "clamp(20px, 3vw, 26px)",
-                  borderRadius: 20,
-                  background: "var(--bg-card)",
-                  border: "1px solid var(--border-subtle)",
-                  boxShadow: isDay ? "var(--shadow-card)" : "none",
-                  transition: "all 0.3s ease",
-                }}
-              >
-                <div style={{ width: 44, height: 44, flexShrink: 0, background: `${accent}14`, border: `1px solid ${accent}28`, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", color: accent }}>
-                  {item.icon}
-                </div>
-                <div>
-                  <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--text-primary)", fontFamily: "Outfit,sans-serif", margin: "0 0 6px" }}>{item.title}</h3>
-                  <p style={{ color: "var(--text-muted)", fontSize: 13, lineHeight: 1.7, fontFamily: "Inter,sans-serif", margin: 0 }}>{item.desc}</p>
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
     </Section>

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactElement } from "react";
 import { ExternalLink, Github } from "lucide-react";
 import Section from "../common/Section";
 import SectionHeader from "../common/SectionHeader";
@@ -120,7 +120,7 @@ function ProjectCard({ p }: { p: ProjectItem }) {
           { icon: <ExternalLink size={18} />, link: p.liveUrl, label: `${p.title} Live Demo` },
           { icon: <Github size={18} />, link: p.githubUrl, label: `${p.title} GitHub Repository` },
         ]
-          .filter((item): item is { icon: ReactNode; link: string; label: string } => Boolean(item.link && item.link !== "#"))
+          .filter((item): item is { icon: ReactElement; link: string; label: string } => Boolean(item.link && item.link !== "#"))
           .map((item, i) => (
             <a
               key={i}
@@ -159,7 +159,7 @@ function ProjectCard({ p }: { p: ProjectItem }) {
                 </span>
               )}
               {p.statusLabel && !p.liveUrl && !p.githubUrl && (
-                <span style={{ padding: "2px 9px", borderRadius: 999, fontSize: 10, fontFamily: "JetBrains Mono,monospace", fontWeight: 500, background: isDay ? "#F0EEFF" : "rgba(255,255,255,0.05)", border: "1px solid var(--border-subtle)", color: "var(--text-subtle)" }}>
+                <span style={{ padding: "2px 9px", borderRadius: 999, fontSize: 10, fontFamily: "JetBrains Mono,monospace", fontWeight: isDay ? 600 : 500, background: isDay ? "#EAE6FA" : "rgba(255,255,255,0.05)", border: "1px solid var(--border-subtle)", color: isDay ? "#353047" : "var(--text-subtle)" }}>
                   {p.statusLabel}
                 </span>
               )}

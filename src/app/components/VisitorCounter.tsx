@@ -36,20 +36,35 @@ function getOrCreateVisitorId(): string {
   return vid;
 }
 
-function getOrCreateSessionId(): string {
-  const KEY = "portfolio_sid";
+const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
+
+function getOrCreateSessionId(): { sessionId: string; sessionStartMs: number } {
+  const SID_KEY = "portfolio_sid";
+  const LAST_KEY = "portfolio_sid_last";
+  const START_KEY = "portfolio_session_start";
+  const now = Date.now();
+
   try {
-    const existing = sessionStorage.getItem(KEY);
-    if (existing && existing.length >= 10) return existing;
+    const existing = sessionStorage.getItem(SID_KEY);
+    const last = Number(sessionStorage.getItem(LAST_KEY) || 0);
+    const start = Number(sessionStorage.getItem(START_KEY) || 0);
+
+    if (existing && existing.length >= 10 && last > 0 && now - last < SESSION_INACTIVITY_MS) {
+      sessionStorage.setItem(LAST_KEY, String(now));
+      return { sessionId: existing, sessionStartMs: start > 0 ? start : now };
+    }
+
     const randomPart =
       typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? crypto.randomUUID().replace(/-/g, "")
-        : Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+        : Math.random().toString(36).substring(2, 12) + now.toString(36);
     const sid = `ses_${randomPart}`;
-    sessionStorage.setItem(KEY, sid);
-    return sid;
+    sessionStorage.setItem(SID_KEY, sid);
+    sessionStorage.setItem(LAST_KEY, String(now));
+    sessionStorage.setItem(START_KEY, String(now));
+    return { sessionId: sid, sessionStartMs: now };
   } catch {
-    return `ses_${Date.now().toString(36)}`;
+    return { sessionId: `ses_${now.toString(36)}`, sessionStartMs: now };
   }
 }
 
@@ -117,8 +132,15 @@ export default function VisitorCounter() {
 
   const registerVisitorAndFetch = useCallback(async () => {
     try {
+      if (typeof window !== "undefined" && window.location.pathname.replace(/\/+$/, "").startsWith("/admin")) {
+        return;
+      }
       const visitorId = getOrCreateVisitorId();
-      const sessionId = getOrCreateSessionId();
+      const { sessionId, sessionStartMs } = getOrCreateSessionId();
+      const screen =
+        typeof window !== "undefined" && window.screen
+          ? `${window.screen.width}x${window.screen.height}`
+          : "";
       const res = await fetch("/api/visits", {
         method: "POST",
         headers: {
@@ -128,6 +150,8 @@ export default function VisitorCounter() {
         body: JSON.stringify({
           visitorId,
           sessionId,
+          sessionStartMs,
+          screen,
           path: typeof window !== "undefined" ? `${window.location.pathname}${window.location.hash}` : "/",
           referrer: typeof document !== "undefined" ? document.referrer : "",
         }),
@@ -149,17 +173,63 @@ export default function VisitorCounter() {
       registerVisitorAndFetch();
     }
 
+    const sendHeartbeat = () => {
+      try {
+        if (typeof window === "undefined" || window.location.pathname.replace(/\/+$/, "").startsWith("/admin")) return;
+        const visitorId = getOrCreateVisitorId();
+        const sessionId = sessionStorage.getItem("portfolio_sid") || "";
+        const sessionStartMs = Number(sessionStorage.getItem("portfolio_session_start") || 0);
+        sessionStorage.setItem("portfolio_sid_last", String(Date.now()));
+        fetch("/api/visits", {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ visitorId, sessionId, heartbeat: true, sessionStartMs }),
+        }).catch(() => {});
+      } catch {}
+    };
+
+    const handleHashChange = () => {
+      try {
+        if (typeof window === "undefined" || window.location.pathname.replace(/\/+$/, "").startsWith("/admin")) return;
+        const visitorId = getOrCreateVisitorId();
+        const { sessionId } = getOrCreateSessionId();
+        fetch("/api/visits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            visitorId,
+            sessionId,
+            pageViewOnly: true,
+            path: `${window.location.pathname}${window.location.hash}`,
+          }),
+        }).catch(() => {});
+      } catch {}
+    };
+
+    window.addEventListener("hashchange", handleHashChange);
+
     const intervalId = setInterval(() => {
       if (!document.hidden) fetchCurrentCount();
     }, 15000);
 
+    const heartbeatId = setInterval(() => {
+      if (!document.hidden) sendHeartbeat();
+    }, 60000);
+
     const handleVisibilityChange = () => {
-      if (!document.hidden) fetchCurrentCount();
+      if (document.hidden) {
+        sendHeartbeat();
+      } else {
+        fetchCurrentCount();
+      }
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       clearInterval(intervalId);
+      clearInterval(heartbeatId);
+      window.removeEventListener("hashchange", handleHashChange);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [fetchCurrentCount, registerVisitorAndFetch]);
