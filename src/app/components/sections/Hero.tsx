@@ -291,7 +291,27 @@ export default function Hero() {
               <MagBtn variant="outline" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
                 Hire Me <ArrowUpRight size={14} style={{ marginLeft: 6 }} />
               </MagBtn>
-              <MagBtn variant="ghost" href="/Vinay_Kumar.pdf" download="Vinay_Kumar.pdf">
+              <MagBtn
+                variant="ghost"
+                onClick={async () => {
+                  try {
+                    const res = await fetch("/Vinay_Kumar.pdf", { cache: "no-store" });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const blob = await res.blob();
+                    const pdfBlob = new Blob([blob], { type: "application/pdf" });
+                    const url = URL.createObjectURL(pdfBlob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = "Vinay_Kumar.pdf";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+                  } catch {
+                    window.open("/Vinay_Kumar.pdf", "_blank");
+                  }
+                }}
+              >
                 <Download size={14} style={{ marginRight: 8 }} /> Resume
               </MagBtn>
             </div>
