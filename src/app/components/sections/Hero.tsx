@@ -296,7 +296,10 @@ export default function Hero() {
                 onClick={async () => {
                   try {
                     const res = await fetch("/Vinay_Kumar.pdf", { cache: "no-store" });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const contentType = res.headers.get("content-type") || "";
+                    if (!res.ok || contentType.includes("text/html")) {
+                      throw new Error(`HTTP ${res.status}`);
+                    }
                     const blob = await res.blob();
                     const pdfBlob = new Blob([blob], { type: "application/pdf" });
                     const url = URL.createObjectURL(pdfBlob);
